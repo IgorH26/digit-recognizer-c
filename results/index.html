@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digit recognizer | Architecture comparison</title>
+<style>
+* { box-sizing:border-box }
+body { margin:auto; max-width:1100px; padding:4vw 3vw; background:#f3f6fa; color:#152641;
+       font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+header { padding:0 6px }
+h1,h2,p,#legend { margin:0; overflow-wrap:anywhere }
+h1 { font-size:clamp(28px,4vw,44px); letter-spacing:-.04em }
+h2 { font-size:20px; letter-spacing:-.025em }
+p { color:#435571; margin-top:8px; max-width:90ch }
+small { color:#00665d; font-weight:750; letter-spacing:.14em }
+section { margin:20px 0; padding:clamp(12px,2.4vw,28px); border:1px solid #dfe5ee;
+          background:white; border-radius:16px; box-shadow:0 4px 10px #173a5805 }
+.flex, #legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px }
+.flex { justify-content:space-between }
+select,button { color:inherit; font:inherit; cursor:pointer }
+select { background:white; border:1px solid #b6c4d5; border-radius:7px; padding:6px; max-width:100% }
+button { border:0; background:none; padding:8px 0 }
+button:hover { color:#00665d }
+.scroll { overflow:auto; margin:14px 0 }
+table { width:100%; white-space:nowrap; border-collapse:collapse; text-align:right; font-size:14px }
+td,th { padding:10px; border-bottom:1px solid #e8edf4 }
+th { color:#435571; font-size:13px }
+th:first-child,td:first-child { text-align:left }
+[aria-sort=ascending] button:after { content:" ↑" }
+[aria-sort=descending] button:after { content:" ↓" }
+.best { background:#ebf9f5; color:#065953 }
+#legend { margin-top:12px; font-size:14px }
+#legend button { overflow-wrap:anywhere }
+#legend [aria-pressed=false] { text-decoration:line-through; color:#65758a }
+i { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:50% }
+svg { display:block; width:100%; height:260px; margin-top:10px; font:12px system-ui; fill:#526682 }
+#matrix { border-spacing:2px; border-collapse:separate; text-align:center; table-layout:fixed;
+          font-size:clamp(10px,1.3vw,14px) }
+#matrix th,#matrix td { padding:6px 0; border:0; text-align:center; border-radius:4px; font-size:inherit }
+#matrix td:last-child,#matrix th:last-child { width:13%; font-weight:bold }
+#matrix th:first-child { width:6% }
+#matrix td:hover { outline:2px solid #152641 }
+@media (max-width:560px) {
+  #scores :is(th,td):first-child { position:sticky; left:0; background:white;
+                                  box-shadow:1px 0 #e8edf4; white-space:normal; overflow-wrap:anywhere; min-width:74px }
+  #matrix { border-spacing:1px }
+}
+</style>
+<header>
+  <small>DIGIT RECOGNIZER &nbsp; / &nbsp; 0–9</small>
+  <h1>Architecture comparison</h1>
+  <p id="method"></p>
+</header>
+<section>
+  <h2>Accuracy and speed</h2>
+  <p id="takeaway"></p>
+  <div class="scroll"><table id="scores">
+    <thead><tr></tr></thead><tbody></tbody>
+  </table></div>
+  <p>Click a heading to sort. Each number in a layout gives the width of one hidden layer.
+     Speed and time cover training on the full dataset, excluding loading and validation.</p>
+</section>
+<section>
+  <div class="flex">
+    <h2>Learning curves</h2>
+    <select id="metric" aria-label="Learning curve metric">
+      <option>Validation accuracy</option><option>Validation loss</option>
+      <option>Full training accuracy</option><option>Full training loss</option>
+    </select>
+  </div>
+  <p>Click a layout to hide or show its curve. Hover over a marker to see its score.</p>
+  <div id="legend"></div>
+  <svg id="chart" role="img" aria-label="Metric by epoch for each architecture"></svg>
+  <p id="explain"></p>
+</section>
+<section>
+  <div class="flex">
+    <h2>Which digits get confused?</h2>
+    <div class="flex">
+      <select id="phase" aria-label="Dataset for confusion matrix"><option value="comparison">Validation</option></select>
+      <select id="layout" aria-label="Hidden layers for confusion matrix"></select>
+    </div>
+  </div>
+  <p id="mistakes"></p>
+  <div class="scroll"><table id="matrix" aria-label="Digit confusion matrix"></table></div>
+  <p>Rows show the true digit. Columns 0–9 show the predicted digit.
+     Green counts correct answers and orange counts mistakes. The last column shows the percentage correct for each true digit.</p>
+</section>
+<script>
+const models = [{"layers":"64x32","parameters":"52650","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5826","validation_accuracy":"97.100000","validation_loss":"0.15101012","training_seconds":"8.656452","images_per_second":"93571.82","full_count":"60000","full_training_seconds":"9.491948","full_images_per_second":"94817.20","model":"64x32.bin","test_count":"10000","test_correct":"9733","test_accuracy":"97.330000","test_loss":"0.13048503","comparison":[[93.733333,0.22169446],[94.866667,0.19050517],[96.0,0.14508828],[96.166667,0.14652182],[96.616667,0.13289749],[96.7,0.13564629],[96.166667,0.15056634],[96.833333,0.13541351],[96.9,0.13880567],[97.116667,0.13564023],[96.966667,0.14303491],[97.183333,0.1406266],[97.233333,0.14281234],[96.95,0.14790185],[97.1,0.15101012]],"full":[[91.533333,0.28583768],[95.66,0.14870726],[96.906667,0.10551563],[97.58,0.08159741],[97.958333,0.06810421],[98.363333,0.05531731],[98.621667,0.0446575],[98.77,0.03837857],[99.02,0.03094386],[99.17,0.02630511],[99.38,0.02110269],[99.466667,0.01715033],[99.608333,0.0136445],[99.661667,0.01127626],[99.756667,0.00958921]],"matrices":{"comparison":[[605,0,0,0,1,3,3,0,5,1],[0,660,2,1,0,0,0,2,1,4],[1,2,568,4,2,1,3,2,1,0],[0,1,4,573,0,8,1,1,3,4],[0,1,0,0,577,0,2,1,0,12],[3,0,1,6,3,537,4,2,3,0],[4,0,0,0,2,2,574,0,1,0],[1,6,5,0,2,0,0,575,0,4],[2,0,5,8,2,5,3,1,539,2],[1,3,0,1,6,4,0,3,2,618]],"test":[[972,0,0,2,0,2,1,0,2,1],[0,1124,3,1,0,0,1,1,5,0],[2,3,1005,5,5,0,3,2,7,0],[1,1,6,989,0,6,0,1,3,3],[1,1,5,0,949,0,6,3,1,16],[2,0,0,15,0,859,8,1,6,1],[4,4,1,2,8,7,928,0,4,0],[0,3,9,7,1,1,0,993,4,10],[4,0,4,7,3,3,1,1,948,3],[3,3,1,6,10,3,1,6,10,966]]}},{"layers":"32","parameters":"25450","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5786","validation_accuracy":"96.433333","validation_loss":"0.13682661","training_seconds":"6.268366","images_per_second":"129220.27","full_count":"60000","full_training_seconds":"6.464172","full_images_per_second":"139228.96","model":"32.bin","test_count":"10000","test_correct":"9697","test_accuracy":"96.970000","test_loss":"0.12107882","comparison":[[93.583333,0.21248567],[94.566667,0.18717577],[95.283333,0.16756269],[95.433333,0.1581557],[95.766667,0.15096887],[96.183333,0.14086747],[95.5,0.15319638],[96.133333,0.13691789],[96.05,0.13771701],[96.066667,0.1408508],[95.883333,0.14479382],[96.266667,0.13538749],[96.366667,0.13829022],[96.216667,0.13736534],[96.433333,0.13682661]],"full":[[91.691667,0.27856987],[95.336667,0.15835509],[96.115,0.12647041],[96.878333,0.10386958],[97.246667,0.09109739],[97.553333,0.07963666],[97.833333,0.07127503],[98.008333,0.06375955],[98.18,0.05880977],[98.331667,0.0542196],[98.468333,0.04984622],[98.495,0.04705627],[98.701667,0.04312991],[98.766667,0.04060603],[98.911667,0.0376133]],"matrices":{"comparison":[[608,1,1,0,1,2,1,0,4,0],[0,662,3,1,0,0,0,4,0,0],[2,2,559,3,4,1,2,7,3,1],[2,2,7,561,0,15,0,1,3,4],[0,4,0,0,581,1,2,1,2,2],[3,1,2,5,1,525,8,2,10,2],[5,0,0,1,0,5,570,0,2,0],[0,5,6,0,3,1,0,574,1,3],[3,1,1,5,0,4,5,3,541,4],[2,0,0,5,7,6,0,7,6,605]],"test":[[966,0,1,1,3,3,2,1,2,1],[0,1121,6,3,0,1,0,1,3,0],[3,3,999,8,4,0,2,8,4,1],[1,0,5,985,1,6,1,1,4,6],[1,0,5,0,952,0,5,1,1,17],[4,0,0,9,1,862,10,0,4,2],[6,2,0,1,9,5,925,2,8,0],[1,2,10,6,0,0,1,996,2,10],[6,2,4,8,7,4,2,4,931,6],[4,5,1,5,16,6,1,7,4,960]]}},{"layers":"32x16","parameters":"25818","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5768","validation_accuracy":"96.133333","validation_loss":"0.16537549","training_seconds":"6.008458","images_per_second":"134809.97","full_count":"60000","full_training_seconds":"8.447117","full_images_per_second":"106545.22","model":"32x16.bin","test_count":"10000","test_correct":"9670","test_accuracy":"96.700000","test_loss":"0.13144571","comparison":[[92.583333,0.28217391],[93.55,0.25277082],[94.85,0.19664071],[95.1,0.18229397],[95.083333,0.1855027],[95.633333,0.16358568],[95.833333,0.15974898],[95.7,0.16346876],[96.033333,0.15725616],[96.1,0.1576931],[95.583333,0.1738427],[96.15,0.1594612],[96.25,0.16021302],[95.9,0.17439721],[96.133333,0.16537549]],"full":[[90.406667,0.33434545],[94.505,0.19631637],[95.508333,0.15674022],[96.166667,0.13611328],[96.521667,0.11856485],[96.881667,0.10609785],[97.146667,0.0970746],[97.39,0.08881267],[97.631667,0.08173853],[97.773333,0.07686701],[97.885,0.07141433],[97.938333,0.0682594],[98.15,0.0635504],[98.166667,0.06189636],[98.258333,0.05807929]],"matrices":{"comparison":[[602,1,1,0,0,7,3,0,3,1],[0,652,9,1,1,0,1,3,0,3],[2,3,564,2,4,1,0,5,2,1],[0,0,10,561,1,10,0,1,4,8],[0,3,2,0,574,1,6,0,0,7],[2,0,5,6,1,532,7,0,2,4],[3,0,0,0,2,1,575,0,2,0],[1,4,6,0,2,2,0,572,0,6],[1,3,6,8,2,9,3,2,531,2],[1,1,0,1,16,4,0,5,5,605]],"test":[[971,0,0,2,0,1,1,3,2,0],[0,1121,3,0,1,1,2,2,5,0],[7,5,980,12,4,1,6,7,10,0],[0,0,4,990,0,6,0,2,7,1],[0,1,5,1,951,0,6,2,2,14],[5,0,0,17,0,844,11,3,11,1],[7,3,1,0,7,3,933,0,4,0],[2,3,7,1,1,1,0,1006,3,4],[5,2,8,10,6,7,5,5,923,3],[2,5,1,8,21,5,0,9,7,951]]}},{"layers":"32x16x16","parameters":"26090","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5764","validation_accuracy":"96.066667","validation_loss":"0.17292797","training_seconds":"5.871676","images_per_second":"137950.40","full_count":"60000","full_training_seconds":"7.204627","full_images_per_second":"124919.73","model":"32x16x16.bin","test_count":"10000","test_correct":"9655","test_accuracy":"96.550000","test_loss":"0.14165597","comparison":[[90.216667,0.41628047],[93.733333,0.23215848],[93.8,0.23263829],[94.65,0.20679657],[94.916667,0.18598028],[95.366667,0.17885696],[94.916667,0.1951695],[95.316667,0.17980151],[95.683333,0.16765829],[95.166667,0.19623847],[95.883333,0.16726757],[95.716667,0.17328324],[95.65,0.17853854],[95.75,0.17154992],[96.066667,0.17292797]],"full":[[89.08,0.38834623],[94.325,0.21432446],[95.388333,0.17228061],[96.053333,0.14602684],[96.456667,0.12727995],[96.92,0.11229039],[97.096667,0.10304735],[97.363333,0.09284909],[97.543333,0.08681149],[97.701667,0.07960376],[97.838333,0.07488829],[97.978333,0.06877207],[98.163333,0.06448318],[98.273333,0.05979199],[98.31,0.05852375]],"matrices":{"comparison":[[602,0,0,1,1,5,4,1,4,0],[0,655,5,1,0,0,0,3,2,4],[2,6,559,5,3,0,0,3,5,1],[0,2,11,559,0,10,0,0,6,7],[0,3,1,0,573,0,1,2,1,12],[4,0,4,2,2,536,5,0,4,2],[4,0,3,0,1,6,564,0,5,0],[0,7,8,1,3,1,0,568,0,5],[4,2,2,2,3,9,3,0,540,2],[3,0,0,2,11,7,1,4,2,608]],"test":[[966,1,2,0,0,3,5,2,1,0],[0,1116,1,4,0,1,2,1,10,0],[5,19,984,5,5,0,6,5,3,0],[0,0,10,975,1,12,0,5,6,1],[2,1,3,0,956,0,4,2,1,13],[6,0,0,23,0,833,11,1,15,3],[8,4,1,0,6,3,929,0,6,1],[3,2,17,2,0,0,0,994,5,5],[6,2,3,8,6,4,1,3,937,4],[5,2,1,8,14,1,0,5,8,965]]}},{"layers":"16x16","parameters":"13002","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5697","validation_accuracy":"94.950000","validation_loss":"0.19703798","training_seconds":"5.441454","images_per_second":"148857.28","full_count":"60000","full_training_seconds":"6.829109","full_images_per_second":"131788.78","model":"16x16.bin","test_count":"10000","test_correct":"9480","test_accuracy":"94.800000","test_loss":"0.18418227","comparison":[[89.366667,0.37665557],[92.25,0.29115573],[92.766667,0.25201009],[93.216667,0.24314529],[93.633333,0.24335523],[94.166667,0.21498775],[94.033333,0.21593699],[94.2,0.21223662],[94.283333,0.20631233],[94.3,0.21671558],[94.366667,0.20621977],[94.6,0.19532906],[94.416667,0.20549638],[94.75,0.19881515],[94.95,0.19703798]],"full":[[87.916667,0.43167828],[91.946667,0.29746642],[93.106667,0.25492534],[93.69,0.22792716],[94.095,0.21009565],[94.475,0.19426875],[94.778333,0.18420687],[94.96,0.17566442],[95.063333,0.16942624],[95.3,0.16298613],[95.47,0.15826397],[95.501667,0.15439576],[95.585,0.15018548],[95.581667,0.14647895],[95.781667,0.1440211]],"matrices":{"comparison":[[602,1,2,0,2,3,2,0,6,0],[0,654,6,2,0,1,0,4,2,1],[9,7,542,0,3,2,2,4,14,1],[1,4,17,549,0,11,1,0,10,2],[1,6,4,0,568,1,4,0,0,9],[2,1,5,13,1,515,9,2,7,4],[4,1,5,0,0,5,563,0,5,0],[1,7,6,2,4,1,0,566,0,6],[4,6,4,2,2,6,5,1,531,6],[3,1,0,3,13,4,0,5,2,607]],"test":[[966,0,3,0,0,2,3,2,4,0],[0,1117,1,4,0,2,2,1,8,0],[9,3,948,15,12,4,3,15,22,1],[0,4,13,951,2,18,0,9,9,4],[1,1,4,0,946,0,6,1,3,20],[3,2,3,20,0,826,9,2,21,6],[8,3,4,1,12,17,905,0,8,0],[0,9,13,8,3,2,0,983,4,6],[6,5,6,12,6,12,6,6,911,4],[8,4,0,9,22,16,0,9,14,927]]}},{"layers":"16","parameters":"12730","epochs":"15","train_count":"54000","validation_count":"6000","validation_correct":"5692","validation_accuracy":"94.866667","validation_loss":"0.19968112","training_seconds":"4.925611","images_per_second":"164446.60","full_count":"60000","full_training_seconds":"5.812153","full_images_per_second":"154847.95","model":"16.bin","test_count":"10000","test_correct":"9578","test_accuracy":"95.780000","test_loss":"0.14387361","comparison":[[91.083333,0.31923798],[92.683333,0.26919265],[93.016667,0.24173058],[93.116667,0.25104329],[94.033333,0.21596001],[94.583333,0.20095827],[94.35,0.20647786],[94.8,0.19889298],[94.566667,0.19744485],[94.45,0.2051531],[94.416667,0.205698],[94.916667,0.19779012],[94.333333,0.20745535],[94.75,0.20306476],[94.866667,0.19968112]],"full":[[89.79,0.34634936],[93.6,0.22159196],[94.473333,0.18668868],[95.171667,0.16612715],[95.345,0.15302999],[95.7,0.14320952],[95.948333,0.1353445],[96.103333,0.12883673],[96.218333,0.1233957],[96.256667,0.11924925],[96.493333,0.11485573],[96.543333,0.11235849],[96.693333,0.10884538],[96.718333,0.10668887],[96.8,0.10408532]],"matrices":{"comparison":[[601,0,1,1,0,1,4,0,8,2],[0,651,6,2,0,0,0,4,5,2],[1,3,556,4,6,1,0,5,7,1],[2,1,18,542,1,16,0,3,9,3],[2,3,3,0,568,2,2,1,1,11],[1,2,4,9,2,512,12,1,10,6],[4,0,2,1,1,8,563,0,4,0],[0,4,7,1,2,3,0,567,0,9],[6,4,2,4,3,9,2,1,530,6],[2,1,0,2,13,5,1,5,7,602]],"test":[[969,0,1,0,0,4,1,2,3,0],[0,1123,2,0,0,2,1,1,4,2],[3,4,997,9,5,0,4,4,6,0],[2,0,17,954,0,17,0,6,8,6],[1,1,3,0,942,0,11,2,2,20],[2,2,1,13,0,847,16,2,6,3],[9,3,1,0,5,15,918,0,7,0],[2,9,18,9,2,0,0,980,0,8],[8,4,6,14,7,19,5,2,905,4],[8,6,0,11,24,4,1,11,1,943]]}}];
+const $ = id => document.getElementById(id);
+const fmt = (n, digits=0) => Number(n).toLocaleString('en-US', {
+  minimumFractionDigits:digits, maximumFractionDigits:digits
+});
+const pct = n => fmt(n, 2) + '%';
+const colors = ['#00796c','#3954d1','#cd501b','#923bb0','#9c7300','#b31f5d'];
+models.forEach((m,i) => m.color = colors[i] || `hsl(${i * 137 % 360} 70% 36%)`);
+const best = models.reduce((a,b) => +a.validation_correct >= +b.validation_correct ? a : b);
+const fastest = models.reduce((a,b) => +a.full_images_per_second >= +b.full_images_per_second ? a : b);
+const tested = Boolean(best.test_count);
+$('method').textContent = `Each layout trained for ${best.epochs} epochs on the same ${fmt(best.train_count)} images. Validation scores use ${fmt(best.validation_count)} held-out images at the final epoch. The saved models trained again from scratch on all ${fmt(best.full_count)} images. ` +
+  (tested ? `Test scores measure the saved models on ${fmt(best.test_count)} separate images. Use validation scores to choose a layout.` :
+            'Their accuracy on new data remains unknown.');
+const describe = m => m.layers === 'none' ? 'The model without hidden layers' : `The ${m.layers} model`;
+$('takeaway').textContent = `${describe(best)} scored ${pct(best.validation_accuracy)} on validation with ${fmt(best.validation_correct)} correct predictions.`;
+if (models.length > 1) {
+  const gap = best.validation_correct - fastest.validation_correct;
+  $('takeaway').textContent += fastest === best ? ' It also trained fastest.' :
+    ` ${describe(fastest)} trained fastest, processing ${fmt(fastest.full_images_per_second / best.full_images_per_second,2)}× as many images per second ` +
+    (gap ? `with ${fmt(gap)} fewer correct predictions.` : 'with the same number of correct predictions.');
+}
+
+const columns = [
+  ['Hidden layers','layers',String], ['Validation','validation_accuracy',pct],
+  ['Val. loss','validation_loss',n=>fmt(n,4)],
+  ['Parameters','parameters',fmt], ['Images/s','full_images_per_second',fmt],
+  ['Seconds','full_training_seconds',n=>fmt(n,3)], ['Saved model','model',String]
+];
+if (tested) {
+  columns.splice(2,0,['Test','test_accuracy',pct]);
+  $('phase').add(new Option('Test','test',true,true));
+}
+const heading = $('scores').tHead.rows[0];
+let sortKey, direction;
+function rank(key) {
+  direction = key === sortKey ? -direction : (['validation_accuracy','test_accuracy','full_images_per_second'].includes(key) ? -1 : 1);
+  sortKey = key;
+  columns.forEach(([,k],i) => heading.cells[i].setAttribute('aria-sort',
+    k !== key ? 'none' : direction > 0 ? 'ascending' : 'descending'));
+  const body = $('scores').tBodies[0];
+  body.replaceChildren();
+  const compare = (a,b) => ['layers','model'].includes(key)
+    ? a[key].localeCompare(b[key], 'en', {numeric:true}) : a[key] - b[key];
+  for (const m of models.slice().sort((a,b) => direction * compare(a,b))) {
+    const row = body.insertRow();
+    if (m.validation_correct === best.validation_correct) row.className = 'best';
+    for (const [,k,format] of columns) row.insertCell().textContent = format(m[k]);
+  }
+}
+for (const [label,key] of columns) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => rank(key);
+  heading.appendChild(document.createElement('th')).append(button);
+}
+rank('validation_accuracy');
+
+for (const [i,m] of models.entries()) {
+  const label = document.createElement('button');
+  label.setAttribute('aria-pressed','true');
+  label.onclick = () => {
+    if (!m.hidden && models.filter(item => !item.hidden).length === 1) return;
+    m.hidden = !m.hidden;
+    label.setAttribute('aria-pressed',String(!m.hidden));
+    plot();
+  };
+  const dot = document.createElement('i');
+  dot.style.backgroundColor = m.color;
+  label.append(dot,m.layers);
+  $('legend').append(label);
+  $('layout').add(new Option(m.layers,i,false,m === best));
+}
+
+function plot() {
+  const choice = $('metric').selectedIndex, loss = choice % 2, full = choice >= 2;
+  const visible = models.filter(m => !m.hidden);
+  const curves = visible.map(m => (full ? m.full : m.comparison).map(epoch => epoch[loss]));
+  const width = $('chart').clientWidth, count = curves[0].length;
+  let low = Infinity, high = -Infinity;
+  for (const curve of curves) for (const v of curve) {
+    low = Math.min(low,v); high = Math.max(high,v);
+  }
+  const pad = Math.max((high-low)*.08, loss ? .001 : .1);
+  low = Math.max(0,low-pad); high = Math.min(loss ? Infinity : 100,high+pad);
+  const x = i => 65 + (width-80) * (count === 1 ? .5 : i/(count-1));
+  const y = v => 210 - 195 * (v-low)/(high-low);
+  let svg = '';
+  for (let i=0; i<=4; i++) {
+    const t = low + i*(high-low)/4;
+    svg += `<path d="M65 ${y(t)}H${width-15}" stroke="#e1e7ef"/>
+      <text x="58" y="${y(t)+4}" text-anchor="end">${loss ? fmt(t,4) : pct(t)}</text>`;
+  }
+  const ticks = Math.min(count-1, Math.max(1,Math.floor((width-80)/54)));
+  for (let j=0; j<=ticks; j++) {
+    const i = Math.round(j*(count-1)/(ticks || 1));
+    svg += `<text x="${x(i)}" y="232" text-anchor="middle">${i+1}</text>`;
+  }
+  svg += `<text x="${width/2}" y="256" text-anchor="middle">Epoch</text>`;
+  curves.forEach((curve,k) => {
+    const points = curve.map((v,i)=>x(i)+','+y(v)).join(' ');
+    svg += `<polyline fill="none" stroke="${visible[k].color}" stroke-width="2.5" points="${points}"/>`;
+    if (count < 80) curve.forEach((v,i) => {
+      svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${visible[k].color}"><title>${visible[k].layers} · Epoch ${i+1} · ${loss ? fmt(v,4) : pct(v)}</title></circle>`;
+    });
+  });
+  $('chart').innerHTML = svg;
+  $('explain').textContent = (loss ? 'Lower cross-entropy loss is better.' : 'Higher accuracy is better.') +
+    (full ? ' Training metrics use predictions made before each image updates the weights.' :
+            ' Validation metrics use fixed weights after each epoch.');
+}
+$('metric').onchange = plot;
+new ResizeObserver(plot).observe($('chart'));
+
+function digits() {
+  const matrix = models[$('layout').value].matrices[$('phase').value];
+  const table = $('matrix');
+  table.replaceChildren();
+  const heading = table.insertRow();
+  for (const label of ['',0,1,2,3,4,5,6,7,8,9,'%']) {
+    heading.appendChild(document.createElement('th')).textContent = label;
+  }
+  let worst = 0, pair;
+  matrix.forEach((counts,i) => counts.forEach((n,j) => {
+    if (i !== j && n > worst) { worst = n; pair = [i,j]; }
+  }));
+  matrix.forEach((counts,i) => {
+    const row = table.insertRow(), total = counts.reduce((a,b) => a+b,0);
+    row.appendChild(document.createElement('th')).textContent = i;
+    counts.forEach((n,j) => {
+      const cell = row.insertCell();
+      cell.textContent = n;
+      cell.title = `Actual ${i}, predicted ${j} · ${n} of ${total}`;
+      cell.style.background = i === j ? `rgba(20,178,142,${.38*n/(total||1)})`
+                                      : `rgba(249,125,55,${.6*n/(worst||1)})`;
+    });
+    row.insertCell().textContent = total ? fmt(counts[i]/total*100,1) : '—';
+  });
+  $('mistakes').textContent = worst ? `The most frequent error was reading ${pair[0]} as ${pair[1]} (${fmt(worst)} ${worst===1 ? 'image' : 'images'}).` :
+    'Every digit was recognized correctly.';
+}
+$('layout').onchange = digits;
+$('phase').onchange = digits;
+digits();
+</script>
+</html>

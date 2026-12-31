@@ -1,0 +1,27 @@
+Loaded in 10.41s | 54000 training | 6000 held out
+Epoch 1/15 | loss 0.4487 | online train 87.17% | validation 91.28% (5477/6000) | 0.239s training | 225910 images/s | 0.26s elapsed
+Epoch 2/15 | loss 0.3023 | online train 91.68% | validation 91.65% (5499/6000) | 0.277s training | 194764 images/s | 0.56s elapsed
+Epoch 3/15 | loss 0.2581 | online train 92.62% | validation 92.35% (5541/6000) | 0.288s training | 187373 images/s | 0.86s elapsed
+Epoch 4/15 | loss 0.2293 | online train 93.49% | validation 92.27% (5536/6000) | 0.316s training | 170965 images/s | 1.20s elapsed
+Epoch 5/15 | loss 0.2067 | online train 94.00% | validation 93.58% (5615/6000) | 0.286s training | 188563 images/s | 1.51s elapsed
+Epoch 6/15 | loss 0.1932 | online train 94.40% | validation 93.72% (5623/6000) | 0.287s training | 188475 images/s | 1.81s elapsed
+Epoch 7/15 | loss 0.1795 | online train 94.71% | validation 93.97% (5638/6000) | 0.268s training | 201397 images/s | 2.10s elapsed
+Epoch 8/15 | loss 0.1731 | online train 94.93% | validation 93.80% (5628/6000) | 0.299s training | 180457 images/s | 2.42s elapsed
+Epoch 9/15 | loss 0.1638 | online train 95.21% | validation 93.45% (5607/6000) | 0.265s training | 203598 images/s | 2.71s elapsed
+Epoch 10/15 | loss 0.1557 | online train 95.36% | validation 94.35% (5661/6000) | 0.256s training | 211186 images/s | 2.98s elapsed
+Epoch 11/15 | loss 0.1509 | online train 95.45% | validation 94.33% (5660/6000) | 0.262s training | 206397 images/s | 3.26s elapsed
+Epoch 12/15 | loss 0.1451 | online train 95.69% | validation 94.30% (5658/6000) | 0.257s training | 210090 images/s | 3.53s elapsed
+Epoch 13/15 | loss 0.1406 | online train 95.79% | validation 94.35% (5661/6000) | 0.243s training | 222534 images/s | 3.79s elapsed
+Epoch 14/15 | loss 0.1363 | online train 95.90% | validation 94.25% (5655/6000) | 0.233s training | 231677 images/s | 4.04s elapsed
+Epoch 15/15 | loss 0.1330 | online train 95.94% | validation 94.52% (5671/6000) | 0.233s training | 232165 images/s | 4.29s elapsed
+Digit 0: 97.73% (604/618)
+Digit 1: 98.06% (657/670)
+Digit 2: 93.15% (544/584)
+Digit 3: 91.76% (546/595)
+Digit 4: 97.47% (578/593)
+Digit 5: 94.45% (528/559)
+Digit 6: 96.23% (561/583)
+Digit 7: 95.78% (568/593)
+Digit 8: 89.59% (508/567)
+Digit 9: 90.44% (577/638)
+Saved digits.bin

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digit Lab · Handwriting playground</title>
+  <link rel="stylesheet" href="playground.css">
+  <script defer src="models.js"></script>
+  <script defer src="inference.js"></script>
+  <script defer src="playground.js"></script>
+</head>
+<body>
+  <header>
+    <div class="page nav">
+      <div class="brand">
+        <svg viewBox="0 0 34 34" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.3"/><circle cx="17" cy="6" r="4.3"/><circle cx="28" cy="6" r="4.3"/>
+          <circle cx="6" cy="17" r="4.3"/><circle cx="17" cy="17" r="4.3"/><circle cx="28" cy="17" r="4.3"/>
+          <circle cx="6" cy="28" r="4.3"/><circle cx="17" cy="28" r="4.3"/><circle cx="28" cy="28" r="4.3"/>
+          <path d="M6 28L28 6" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        Digit Lab
+      </div>
+      <nav>
+        <span aria-current="page">Playground</span>
+        <a href="results/index.html">Model comparison <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main class="page">
+    <div class="intro">
+      <div>
+        <h1>Digit recognizer<span>.</span></h1>
+        <p>Draw a digit from 0 to 9 and watch the network respond.</p>
+      </div>
+      <div class="controls">
+        <label class="picker">Model
+          <select id="model" aria-label="Model hidden layers"></select>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </label>
+        <button id="load"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M3 12v4q0 1 1 1h12q1 0 1-1v-4"/></svg>Load model</button>
+        <input hidden type="file" id="file" accept=".bin">
+      </div>
+    </div>
+    <p role="alert" id="error" hidden></p>
+    <noscript>Enable JavaScript to draw and run the local model.</noscript>
+    <div class="workbench">
+      <section class="drawing">
+        <div class="section-title">
+          <h2>Drawing pad</h2>
+          <div class="tools">
+            <button id="undo" title="Undo the last stroke (Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h9q5 0 5 5v2"/></svg>Undo</button>
+            <button id="clear" title="Clear the drawing (Escape)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M8 6V3h4v3M5 6l1 11h8l1-11M9 9v5m2-5v5"/></svg>Clear</button>
+          </div>
+        </div>
+        <div class="paper">
+          <canvas id="pad" width="448" height="448" aria-label="Draw one digit here with a mouse, touch or pen"></canvas>
+          <span id="hint">Draw here</span>
+        </div>
+        <div class="samples" id="samples"><span>Try a sample</span></div>
+        <div class="mobile-answer" aria-hidden="true" id="mobile-answer"></div>
+      </section>
+
+      <section class="activity">
+        <div class="section-title">
+          <h2>Network activity</h2>
+          <span class="live" id="live">Live</span>
+        </div>
+        <div class="scroll">
+          <div class="diagram" id="diagram">
+            <div class="flow" id="flow">
+              <div class="stage input">
+                <h3>Input</h3>
+                <div class="field"><canvas id="pixels" width="28" height="28" aria-label="The 28 by 28 image seen by the model"></canvas></div>
+                <small>28 × 28</small>
+              </div>
+              <div class="stage outputs" id="outputs">
+                <h3>Output</h3>
+                <div class="field" id="bars"></div>
+                <small>10 digits</small>
+              </div>
+            </div>
+            <canvas id="connections" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="key">
+          <span>Activation</span>
+          <span class="scale" aria-hidden="true"></span>
+          <span>Low to high</span>
+          <span id="inspect">Hover over a neuron to inspect it</span>
+        </div>
+      </section>
+    </div>
+    <section class="readout" aria-label="Prediction and model statistics">
+      <div class="result">
+        <strong id="digit">–</strong>
+        <div><h3>Prediction</h3><span id="confidence" aria-live="polite">Draw to begin</span></div>
+      </div>
+      <div><h3>Test accuracy</h3><strong id="accuracy"></strong></div>
+      <div><h3>Parameters</h3><strong id="params"></strong></div>
+      <div><h3>Inference time</h3><strong id="speed">–</strong></div>
+    </section>
+    <details>
+      <summary>How to read the network</summary>
+      <p>The input square shows your drawing resized and centered on a 28 × 28 grid. Each circle is a hidden neuron. Its brightness reflects its output after ReLU, scaled to the strongest neuron in that layer. Hover or tap to see its value.</p>
+      <p>Curves highlight a selection of strong connections. Orange lines carry positive contributions and blue lines carry negative ones. The bars show the network's probabilities for this drawing. Test accuracy measures how often the saved model recognized separate test images.</p>
+      <p>Use Undo or Ctrl+Z to remove a stroke and Escape to clear. Switch models to compare the same drawing, or load a .bin file from the C trainer. All calculations run in this browser.</p>
+    </details>
+  </main>
+  <footer class="page"><span>Digit Lab &nbsp; / &nbsp; v1.0</span><span>Trained in C · Runs locally</span></footer>
+</body>
+</html>
